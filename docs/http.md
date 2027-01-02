@@ -1049,6 +1049,23 @@ Sample result:
 - `headers`: Custom headers object to send along the HTTP request
 - `retry`: Number of retries when request fails (default: 0)
 - `safe`: If `last_modified` is provided, ensures the resource hasn't been modified since that timestamp. Otherwise ensures no existing resource with the provided id will be overriden (default: `false`);
+- `permissions`: Permissions to be set on the record (an object mapping permission names such as `read` or `write` to arrays of principal strings; see [Creating a user group](#creating-a-user-group) for principal and group URI examples)
+
+To update permissions on a record:
+
+```js
+const result = await client
+  .bucket("blog")
+  .collection("posts")
+  .updateRecord(updated, {
+    permissions: {
+      read: ["system.Everyone"],
+      write: ["github:bob"],
+    },
+  });
+```
+
+If `record` contains only `id` (and optionally `last_modified`), `data` is omitted from the request body so you can update only permissions (pass `patch: true` to send a `PATCH` request instead of replacing the record).
 
 ### Deleting record
 

@@ -522,6 +522,49 @@ describe("HTTP Collection", () => {
       );
     });
 
+    it("should accept a permissions option", () => {
+      const permissions = {
+        read: ["system.Everyone"],
+        write: ["github:bob"],
+      };
+      coll.updateRecord(record, { permissions });
+
+      expect(executeStub).toHaveBeenCalledWith(
+        {
+          method: "PUT",
+          path: "/buckets/blog/collections/posts/records/2",
+          headers: {
+            Foo: "Bar",
+            Baz: "Qux",
+          },
+          body: { data: record, permissions },
+        },
+        { retry: 0 }
+      );
+    });
+
+    it("should omit data when updating only permissions", () => {
+      const permissions = { read: ["system.Everyone"] };
+      coll.updateRecord(
+        { id: "2", last_modified: 42 },
+        { permissions, patch: true, safe: true }
+      );
+
+      expect(executeStub).toHaveBeenCalledWith(
+        {
+          method: "PATCH",
+          path: "/buckets/blog/collections/posts/records/2",
+          headers: {
+            Foo: "Bar",
+            Baz: "Qux",
+            "If-Match": `"42"`,
+          },
+          body: { data: undefined, permissions },
+        },
+        { retry: 0 }
+      );
+    });
+
     it("should resolve with response body", async () => {
       expect(await coll.updateRecord(record)).toStrictEqual({ data: 1 });
     });
